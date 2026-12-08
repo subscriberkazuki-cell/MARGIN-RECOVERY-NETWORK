@@ -51,6 +51,7 @@ EC事業者向け 配送費・物流請求の監査事業（成功報酬＋継�
 
 | 成果物 | 内容 | 使い方 |
 |---|---|---|
+| **メール質問票（txt・選択式）** | メールで送れる25問の質問票。記入済みの txt を読み取って判定エンジンにかける（誤読の確認表つき。空欄・わからないは推測しない） | 質問票：`tools/salon/salon_questionnaire.txt`、読み取り：`python tools/salon/questionnaire.py parse filled.txt`。詳細：[docs/06_plan/08_メール質問票の使い方.md](docs/06_plan/08_メール質問票の使い方.md) |
 | **サロン固定費チェック・ブラウザ版** | オフラインで動く1ファイルのHTML。オーナーと一緒に入力しその場で結果・PDF。外部通信なし | `tools/salon/check.html` をブラウザで開く |
 | **サロン固定費チェック（v0.3）** | 質問票の回答から、決済手数料・ツール重複・未使用回線・電気単価・集客の費用対効果を判定。確度（確定/推定/要確認）と根拠つき | `python3 tools/salon/fixed_cost_check.py --input tools/salon/samples/answers_sample.json`（テスト14件。ブラウザ版との一致確認を含む：`python3 -m unittest discover -s tools/salon/tests`） |
 | サロン定額モデル試算（v0.3） | 3シナリオ・18か月 | `python3 finance/simulate_salon.py` |
