@@ -14,6 +14,7 @@
   5. 集客媒体の費用対効果（新規1人あたり獲得コスト vs 新規客の1年目の粗利）
   6. 税理士・記帳の費用（記帳込みの契約 vs 会計アプリで記帳＋申告のみの相場）
      ※ 税務相談・税務判断はしない（税理士法52条）。相場との比較だけを示す
+  7. その他の毎月の契約（補助金サポート・コンサル・SEO・リース等）：金額の判定はせず、契約内容の確認項目として示す
 """
 from __future__ import annotations
 
@@ -217,9 +218,24 @@ def check_accounting(a: dict, bm: dict, res: Result) -> None:
         b["caution"] + ("。従業員の給与計算・年末調整の費用は別途確認" if ac.get("has_employees") else "")))
 
 
+def check_other_contracts(a: dict, bm: dict, res: Result) -> None:
+    b = bm["other_contracts"]
+    rev = a.get("monthly_revenue", 0)
+    for c in a.get("other_contracts", []):
+        fee = c.get("monthly_fee", 0)
+        if fee <= 0:
+            continue
+        kind = c.get("kind", "other")
+        ratio = f"。月商（回答）の{fee / rev:.1%}" if rev > 0 else ""
+        res.items.append(Item(
+            "その他の契約", f"{c.get('name') or b['kinds'].get(kind, 'その他')}（{b['kinds'].get(kind, 'その他')}）：月{fee:,}円（年{fee * 12:,}円）",
+            "要確認", 0, 0, f"毎月の支払い {fee:,}円{ratio}。金額の判定はしていない",
+            b["hints"].get(kind, b["hints"]["other"]), b["caution"]))
+
+
 def run(answers: dict, bm: dict) -> Result:
     res = Result(answers.get("salon_name", "（サロン名）"))
-    for fn in (check_payment, check_saas, check_telecom, check_electricity, check_acquisition, check_accounting):
+    for fn in (check_payment, check_saas, check_telecom, check_electricity, check_acquisition, check_accounting, check_other_contracts):
         fn(answers, bm, res)
     return res
 

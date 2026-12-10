@@ -83,6 +83,20 @@ class SalonCheckTest(unittest.TestCase):
         r = fc.run(base(monthly_revenue=800_000, accounting={"annual_fee": 200_000, "includes_bookkeeping": False}), BM)
         self.assertEqual((r.items[0].confidence, r.monthly_high), ("要確認", 0))
 
+    def test_other_contracts_flagged_without_claiming_savings(self):
+        a = base(monthly_revenue=296_330, other_contracts=[{"name": "補助金サポート", "kind": "subsidy", "monthly_fee": 32_000}])
+        r = fc.run(a, BM)
+        it = r.items[0]
+        self.assertEqual((it.area, it.confidence, it.monthly_low, it.monthly_high), ("その他の契約", "要確認", 0, 0))
+        self.assertIn("32,000円", it.title)
+        self.assertIn("年384,000円", it.title)
+        self.assertIn("10.8%", it.basis)          # 月商に対する比率
+        self.assertIn("着手金3万〜10万円", it.action)
+        self.assertEqual(r.monthly_high, 0)
+
+    def test_other_contracts_zero_fee_ignored(self):
+        self.assertEqual(fc.run(base(other_contracts=[{"name": "x", "kind": "other", "monthly_fee": 0}]), BM).items, [])
+
     def test_sample_report_renders(self):
         r = fc.run(SAMPLE, BM)
         md = fc.render_md(r, BM, 19800)

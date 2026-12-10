@@ -51,9 +51,9 @@ EC事業者向け 配送費・物流請求の監査事業（成功報酬＋継�
 
 | 成果物 | 内容 | 使い方 |
 |---|---|---|
-| **メール質問票（txt・選択式）** | メールで送れる25問の質問票。記入済みの txt を読み取って判定エンジンにかける（誤読の確認表つき。空欄・わからないは推測しない） | 質問票：`tools/salon/salon_questionnaire.txt`、読み取り：`python tools/salon/questionnaire.py parse filled.txt`。詳細：[docs/06_plan/08_メール質問票の使い方.md](docs/06_plan/08_メール質問票の使い方.md) |
+| **メール質問票（txt・選択式）** | メールで送れる32問の質問票（集客媒体は3つまで、その他の毎月の契約も質問）。記入済みの txt を読み取って判定エンジンにかける（誤読の確認表つき。記号でなく選択肢の文字で書かれた回答も読む。空欄・わからないは推測しない） | 質問票：`tools/salon/salon_questionnaire.txt`、読み取り：`python tools/salon/questionnaire.py parse filled.txt`。詳細：[docs/06_plan/08_メール質問票の使い方.md](docs/06_plan/08_メール質問票の使い方.md) |
 | **サロン固定費チェック・ブラウザ版** | オフラインで動く1ファイルのHTML。オーナーと一緒に入力しその場で結果・PDF。外部通信なし | `tools/salon/check.html` をブラウザで開く |
-| **サロン固定費チェック（v0.3）** | 質問票の回答から、決済手数料・ツール重複・未使用回線・電気単価・集客の費用対効果を判定。確度（確定/推定/要確認）と根拠つき | `python3 tools/salon/fixed_cost_check.py --input tools/salon/samples/answers_sample.json`（テスト14件。ブラウザ版との一致確認を含む：`python3 -m unittest discover -s tools/salon/tests`） |
+| **サロン固定費チェック（v0.3）** | 質問票の回答から、決済手数料・ツール重複・未使用回線・電気単価・集客の費用対効果を判定。確度（確定/推定/要確認）と根拠つき | `python3 tools/salon/fixed_cost_check.py --input tools/salon/samples/answers_sample.json`（テスト48件（質問票の読み取りを含む）。ブラウザ版との一致確認を含む：`python3 -m unittest discover -s tools/salon/tests`） |
 | サロン定額モデル試算（v0.3） | 3シナリオ・18か月 | `python3 finance/simulate_salon.py` |
 | 宅配便請求監査エンジン | 請求CSV×契約運賃表を照合し、重複請求・契約単価超過・サイズ区分の過大候補・小型便候補を根拠付きで出力。不正な入力行は報告（仕様：[tools/audit/INPUT_SPEC.md](tools/audit/INPUT_SPEC.md)） | `python3 tools/audit/shipping_audit.py --shipments tools/audit/samples/shipments_sample.csv --ratecard tools/audit/samples/ratecard_sample.json` |
 | テスト | 判定ロジック・入力チェックの単体テスト（14件） | `python3 -m unittest discover -s tools/audit/tests` |

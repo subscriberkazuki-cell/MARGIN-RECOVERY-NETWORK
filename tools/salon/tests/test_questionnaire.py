@@ -42,7 +42,7 @@ def run(answers, remarks=None):
 # 使っていない回線・電気48,000円/1,500kWh・媒体80,000円で新規1〜5人・税理士年25万円（記帳込み・従業員あり）
 FULL = {"Q1": "a", "Q2": "a", "Q3": "b", "Q4": "d", "Q5": "b", "Q6": "a", "Q7": "b", "Q8": "b", "Q9": "b", "Q10": "c",
         "Q11": "b", "Q12": "b", "Q13": "b", "Q14": "c", "Q15": "48,000円", "Q16": "1500", "Q17": "b", "Q18": "c",
-        "Q19": "b", "Q20": "c", "Q21": "b", "Q22": "b", "Q23": "e", "Q24": "a", "Q25": "a"}
+        "Q19": "b", "Q20": "c", "Q21": "b", "Q22": "b", "Q23": "e", "Q24": "a", "Q25": "a", "Q30": "b", "Q31": "a", "Q32": "c"}
 
 
 class GenerateTest(unittest.TestCase):
@@ -56,7 +56,10 @@ class GenerateTest(unittest.TestCase):
     def test_conditional_text_is_derived_from_options(self):
         t = BASE.replace("\r\n", "\n")
         self.assertIn("（Q7でb・c・d・eを選んだ方のみ）", t)
-        self.assertIn("（Q17でb・cを選んだ方のみ）", t)
+        self.assertIn("（Q17でb・c・dを選んだ方のみ）", t)
+        self.assertIn("（Q17でc・dを選んだ方のみ）", t)
+        self.assertIn("（Q17でdを選んだ方のみ）", t)
+        self.assertIn("（Q30でbを選んだ方のみ）", t)
         self.assertIn("（Q23でb・c・d・e・fを選んだ方のみ）", t)
 
     def test_unknown_option_is_last_and_none_valued(self):
@@ -118,12 +121,93 @@ class ParseTest(unittest.TestCase):
         self.assertTrue(any("Q9" in i for i in qn.parse_txt(t).issues))
 
 
+class TypedTextTest(unittest.TestCase):
+    """記号ではなく選択肢の文字を書いてきた回答（実際にあった書き方）"""
+
+    def ans(self, q, raw):
+        return qn.parse_txt(fill(BASE, {q: raw})).answers[q]
+
+    def test_label_text_is_read(self):
+        cases = {("Q3", "100万円未満"): 750_000, ("Q4", "80％以上"): 0.9,
+                 ("Q5", "2.6％未満（決済会社により2.5％、2.48％）"): 0.024, ("Q14", "5年以上前"): 6,
+                 ("Q3", "約 100万円未満"): 750_000, ("Q5", "3.2〜3.4%"): 0.0324}
+        for (q, raw), v in cases.items():
+            with self.subTest(q=q, raw=raw):
+                a = self.ans(q, raw)
+                self.assertEqual((a.status, a.value), ("ok", v))
+
+    def test_common_words_are_mapped(self):
+        for q, raw, v in (("Q6", "なし", 0), ("Q7", "いいえ", "none"), ("Q9", "なし", False), ("Q9", "はい", True),
+                          ("Q11", "なし", False), ("Q17", "なし", 0), ("Q23", "なし", 0), ("Q24", "はい", True),
+                          ("Q25", "いない（本人一人で運営）", False), ("Q30", "いいえ", False)):
+            with self.subTest(q=q, raw=raw):
+                a = self.ans(q, raw)
+                self.assertEqual((a.status, a.value), ("ok", v))
+
+    def test_unreadable_text_is_reported_not_guessed(self):
+        for q, raw in (("Q13", "1万円未満（詳細未確認）"), ("Q22", "約15〜20％（概算・未確認）"),
+                       ("Q23", "198,000円（月額16,500円）"), ("Q17", "2つ以上（実際には3つ）")):
+            with self.subTest(q=q, raw=raw):
+                self.assertEqual(self.ans(q, raw).status, "invalid")
+
+    def test_unanswered_word_is_unknown_and_not_needed_answer_is_skipped(self):
+        self.assertEqual(self.ans("Q1", "未回答（エステサロン）").status, "unknown")
+        p = qn.parse_txt(fill(BASE, {"Q7": "いいえ", "Q8": "該当なし"}))
+        md, _, _ = qn.render_report(p, BM, 19800)
+        self.assertNotIn("Q8 重複の安い方の月額 |  |  |  | 読み取れず", md)
+        self.assertRegex(md, r"Q8 重複の安い方の月額 \|[^\n]*対象外")
+
+    def test_typed_answers_flow_to_the_checker(self):
+        typed = {"Q3": "100万円未満", "Q4": "80％以上", "Q5": "2.6％未満", "Q6": "なし", "Q7": "いいえ", "Q9": "なし", "Q11": "なし",
+                 "Q15": "11,310円", "Q16": "約250kWh（記憶による概算）"}
+        _, a, skips, res = run(typed)
+        self.assertEqual(a["payment"]["card_fee_rate"], 0.024)
+        self.assertEqual(a["electricity"]["monthly_kwh"], 250)
+        self.assertEqual(a["tools"], [])
+
+
+class MediaAndOtherTest(unittest.TestCase):
+    def test_three_media_are_checked_separately(self):
+        _, a, skips, res = run({**FULL, "Q17": "d", "Q18": "a", "Q19": "a", "Q26": "b", "Q27": "b", "Q28": "a", "Q29": "a"})
+        names = [m["name"] for m in a["media"]]
+        self.assertEqual(names, ["集客媒体（費用が高い順の1番目）", "集客媒体（費用が高い順の2番目）", "集客媒体（費用が高い順の3番目）"])
+        self.assertEqual(sum(1 for i in res.items if i.area == "集客"), 3)
+
+    def test_second_media_missing_only_skips_that_media(self):
+        _, a, skips, _ = run({**FULL, "Q17": "c", "Q26": "", "Q27": ""})
+        self.assertEqual(len(a["media"]), 1)
+        self.assertTrue(any("2番目" in s for s in skips))
+
+    def test_second_media_not_needed_for_single(self):
+        _, a, _, _ = run({**FULL, "Q17": "b", "Q26": "d", "Q27": "d"})
+        self.assertEqual(len(a["media"]), 1)
+
+    def test_other_contract_becomes_check_only_item(self):
+        _, a, _, res = run(FULL)
+        self.assertEqual(a["other_contracts"], [{"name": "", "kind": "subsidy", "monthly_fee": 40_000}])
+        it = next(i for i in res.items if i.area == "その他の契約")
+        self.assertEqual((it.confidence, it.monthly_high), ("要確認", 0))
+        self.assertIn("補助金・申請サポート", it.title)
+
+    def test_other_contract_skipped_when_none_or_incomplete(self):
+        self.assertNotIn("other_contracts", run({**FULL, "Q30": "a"})[1])
+        _, a, skips, _ = run({**FULL, "Q32": ""})
+        self.assertNotIn("other_contracts", a)
+        self.assertTrue(any("Q32" in s for s in skips))
+
+    def test_gross_margin_options_include_30_to_50(self):
+        q = qn.BY_KEY["gross_margin"]
+        self.assertIn(("30〜50%未満", 0.4), q.opts)
+        self.assertIn("粗利", q.text)
+        self.assertIn("引かないでください", q.text)
+
+
 class BuildTest(unittest.TestCase):
     def test_full_answers_hit_every_area(self):
         _, a, skips, res = run(FULL)
         self.assertEqual(skips, [])
         areas = {i.area for i in res.items}
-        self.assertEqual(areas, {"決済", "予約・POS・SaaS", "通信", "電気", "集客", "税理士・記帳"})
+        self.assertEqual(areas, {"決済", "予約・POS・SaaS", "通信", "電気", "集客", "税理士・記帳", "その他の契約"})
 
     def test_payment_numbers(self):
         # 月商150万×70%=105万。(3.24−2.98)%=2,730→2,700、(3.24−2.48)%=7,980→8,000

@@ -38,6 +38,9 @@ CASES = [
     {"salon_name": "c", "monthly_revenue": 800000, "accounting": {"annual_fee": 240000, "includes_bookkeeping": True, "has_employees": True}},
     {"salon_name": "d", "monthly_revenue": 1500000, "accounting": {"annual_fee": 250000, "includes_bookkeeping": False}},
     {"salon_name": "e", "monthly_revenue": 1500000, "accounting": {"annual_fee": 90000, "includes_bookkeeping": True}},
+    {"salon_name": "f", "monthly_revenue": 296330, "other_contracts": [
+        {"name": "補助金サポート", "kind": "subsidy", "monthly_fee": 32000}, {"name": "", "kind": "lease", "monthly_fee": 8000},
+        {"name": "無料枠", "kind": "other", "monthly_fee": 0}]},
 ]
 
 

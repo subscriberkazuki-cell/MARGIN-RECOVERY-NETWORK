@@ -92,22 +92,24 @@ QUESTIONS: list[Q] = [
        [("1年以内", 0.5), ("1〜3年前", 2), ("3〜5年前", 4), ("5年以上前", 6)]),
     Q(15, "elec_cost", "直近の電気代（検針票の金額）は？（円。数字だけ書く）", kind="number", unit="円"),
     Q(16, "elec_kwh", "同じ月の電気の使用量は？（kWh。検針票に書いてあります。数字だけ書く）", kind="number", unit="kWh"),
-    _q(17, "media_count", "お店の集客用の有料媒体（予約ポータルなど）は使っていますか？",
-       [("使っていない", 0), ("1つ使っている", 1), ("2つ以上使っている（以下は、いちばん費用が高い1つについて答える）", 2)]),
+    _q(17, "media_count", "お店の集客用の有料媒体（予約ポータル・SEO対策など）はいくつ使っていますか？"
+       "（費用が高い順に、1番目はQ18〜19、2番目はQ26〜27、3番目はQ28〜29に答えてください）",
+       [("使っていない", 0), ("1つ使っている", 1), ("2つ使っている", 2), ("3つ以上使っている（上位3つまで答える）", 3)]),
     _q(18, "media_fee", "その媒体の月額費用は？（掲載費＋予約手数料・ポイント等の合計）",
        [("3万円未満", 20_000), ("3万〜6万円未満", 45_000), ("6万〜10万円未満", 80_000),
-        ("10万〜15万円未満", 125_000), ("15万円以上", 150_000)], cond=("media_count", (1, 2))),
+        ("10万〜15万円未満", 125_000), ("15万円以上", 150_000)], cond=("media_count", (1, 2, 3))),
     _q(19, "media_new", "その媒体経由の新規のお客様は、月に何人くらいですか？",
        [("0人", 0), ("1〜5人", 3), ("6〜10人", 8), ("11〜20人", 15), ("21〜40人", 30), ("41人以上", 41)],
-       cond=("media_count", (1, 2))),
+       cond=("media_count", (1, 2, 3))),
     _q(20, "avg_ticket", "お客様1人あたりの平均客単価は？",
        [("5,000円未満", 4_000), ("5,000〜8,000円未満", 6_500), ("8,000〜12,000円未満", 10_000),
-        ("12,000〜20,000円未満", 16_000), ("20,000円以上", 20_000)], cond=("media_count", (1, 2))),
+        ("12,000〜20,000円未満", 16_000), ("20,000円以上", 20_000)], cond=("media_count", (1, 2, 3))),
     _q(21, "visits", "新規のお客様は、最初の1年間に平均で何回来てくれますか？",
-       [("1回", 1), ("2〜3回", 2.5), ("4〜6回", 5), ("7回以上", 7)], cond=("media_count", (1, 2))),
-    _q(22, "gross_margin", "売上から材料費・仕入れなどを引いた「粗利」は、売上のどれくらいですか？",
-       [("50%未満", 0.4), ("50〜70%未満", 0.6), ("70〜85%未満", 0.78), ("85%以上", 0.85)],
-       cond=("media_count", (1, 2))),
+       [("1回", 1), ("2〜3回", 2.5), ("4〜6回", 5), ("7回以上", 7)], cond=("media_count", (1, 2, 3))),
+    _q(22, "gross_margin", "売上から、材料費・仕入れなど「お客様の人数に応じてかかる費用」だけを引いた残り（粗利）は、"
+       "売上のどれくらいですか？（家賃・広告費・税理士などの毎月決まった費用は引かないでください）",
+       [("30%未満", 0.25), ("30〜50%未満", 0.4), ("50〜70%未満", 0.6), ("70〜85%未満", 0.78), ("85%以上", 0.85)],
+       cond=("media_count", (1, 2, 3))),
     _q(23, "acc_fee", "税理士に払っている1年間の費用（顧問料・決算料などの合計）は？",
        [("払っていない（税理士はいない）", 0), ("10万円未満", 75_000), ("10万〜15万円未満", 125_000),
         ("15万〜20万円未満", 175_000), ("20万〜30万円未満", 250_000), ("30万円以上", 300_000)]),
@@ -117,6 +119,27 @@ QUESTIONS: list[Q] = [
     _q(25, "employees", "給与を払っているスタッフ（従業員）はいますか？",
        [("いる", True), ("いない", False)],
        cond=("acc_fee", (75_000, 125_000, 175_000, 250_000, 300_000))),
+    _q(26, "media2_fee", "2番目に費用が高い媒体の月額費用は？（掲載費＋予約手数料・ポイント等の合計）",
+       [("3万円未満", 20_000), ("3万〜6万円未満", 45_000), ("6万〜10万円未満", 80_000),
+        ("10万〜15万円未満", 125_000), ("15万円以上", 150_000)], cond=("media_count", (2, 3))),
+    _q(27, "media2_new", "その媒体経由の新規のお客様は、月に何人くらいですか？",
+       [("0人", 0), ("1〜5人", 3), ("6〜10人", 8), ("11〜20人", 15), ("21〜40人", 30), ("41人以上", 41)],
+       cond=("media_count", (2, 3))),
+    _q(28, "media3_fee", "3番目に費用が高い媒体の月額費用は？（掲載費＋予約手数料・ポイント等の合計）",
+       [("3万円未満", 20_000), ("3万〜6万円未満", 45_000), ("6万〜10万円未満", 80_000),
+        ("10万〜15万円未満", 125_000), ("15万円以上", 150_000)], cond=("media_count", (3,))),
+    _q(29, "media3_new", "その媒体経由の新規のお客様は、月に何人くらいですか？",
+       [("0人", 0), ("1〜5人", 3), ("6〜10人", 8), ("11〜20人", 15), ("21〜40人", 30), ("41人以上", 41)],
+       cond=("media_count", (3,))),
+    _q(30, "other_has", "ここまでに出てきた以外に、毎月払っている契約・サービスはありますか？"
+       "（補助金などのサポート、コンサル、SEO対策、リース、保守など。家賃・材料費は除く）",
+       [("ない", False), ("ある", True)]),
+    _q(31, "other_kind", "その契約の種類は？（複数ある場合は、いちばん金額が大きいもの。ほかは備考に書いてください）",
+       [("補助金・申請のサポート", "subsidy"), ("コンサル・SEO対策・広告運用", "consulting"),
+        ("リース・保守", "lease"), ("その他", "other")], cond=("other_has", (True,))),
+    _q(32, "other_fee", "その契約の月額は？",
+       [("10,000円未満", 5_000), ("10,000〜30,000円未満", 20_000), ("30,000〜50,000円未満", 40_000),
+        ("50,000円以上", 50_000)], cond=("other_has", (True,))),
 ]
 SHORT = {"type": "お店の種類", "stores": "店舗数", "revenue": "月商", "cashless": "キャッシュレス割合",
          "fee_rate": "カード手数料率", "pay_fixed": "決済の月額固定費", "overlap_func": "ツールの機能重複",
@@ -125,7 +148,22 @@ SHORT = {"type": "お店の種類", "stores": "店舗数", "revenue": "月商", 
          "telecom_years": "プランの見直し時期", "elec_cost": "電気代", "elec_kwh": "電気の使用量",
          "media_count": "有料の集客媒体", "media_fee": "媒体の月額費用", "media_new": "媒体経由の新規人数",
          "avg_ticket": "平均客単価", "visits": "新規客の1年目の来店", "gross_margin": "粗利率",
-         "acc_fee": "税理士への年間費用", "acc_bk": "記帳も税理士に任せている", "employees": "従業員"}
+         "acc_fee": "税理士への年間費用", "acc_bk": "記帳も税理士に任せている", "employees": "従業員",
+         "media2_fee": "2番目の媒体の月額", "media2_new": "2番目の媒体の新規人数", "media3_fee": "3番目の媒体の月額",
+         "media3_new": "3番目の媒体の新規人数", "other_has": "その他の毎月の契約", "other_kind": "その契約の種類",
+         "other_fee": "その契約の月額"}
+# 選択肢の文字をそのまま書かれたときの読み替え（記号がなくても読めるようにする）。完全一致ではなく「前方一致」
+SYNONYMS = {
+    "pay_fixed": {"払っていない": ("なし", "ない", "無し", "0円")},
+    "overlap_func": {"ない（重複していない）": ("なし", "いいえ", "無し")},
+    "unused_tool": {"ない": ("なし", "無し", "いいえ"), "ある": ("あり", "はい")},
+    "unused_line": {"ない": ("なし", "無し", "いいえ"), "ある": ("あり", "はい")},
+    "media_count": {"使っていない": ("なし", "無し", "いいえ", "ない")},
+    "other_has": {"ない": ("なし", "無し", "いいえ"), "ある": ("あり", "はい")},
+    "acc_fee": {"払っていない（税理士はいない）": ("なし", "無し", "いない", "払っていない")},
+    "acc_bk": {"任せている": ("はい", "あり")},
+    "employees": {"いる": ("はい", "あり"), "いない": ("なし", "無し", "いいえ", "本人のみ")},
+}
 BY_KEY = {q.key: q for q in QUESTIONS}
 BY_ID = {q.id: q for q in QUESTIONS}
 
@@ -214,11 +252,33 @@ _HEAD = re.compile(r"【Q(\d+)】")
 _ANS = re.compile(r"^\s*回答\s*[:：]\s*(.*)$")
 _REM = re.compile(r"^\s*備考\s*[:：]\s*(.*)$")
 _SEPLINE = re.compile(r"^\s*[-－ー─━=＝_＿]{5,}\s*$")
-_UNKNOWN_WORDS = re.compile(r"(わからない|分からない|不明|覚えていない|知らない)")
+_UNKNOWN_WORDS = re.compile(r"(わからない|分からない|不明|覚えていない|知らない|未回答)")
 
 
 def _norm(s: str) -> str:
     return unicodedata.normalize("NFKC", s).strip()
+
+
+def _match_label(q: Q, s: str):
+    """記号ではなく選択肢の文字が書かれている場合に、前方一致で選択肢を探す。見つからなければ None、複数なら "ambiguous"。"""
+    s2 = re.sub(r"^約", "", s.replace(" ", ""))
+    cands = []
+    for i, (label, _) in enumerate(q.opts):
+        for tok in (label, *SYNONYMS.get(q.key, {}).get(label, ())):
+            cands.append((_norm(tok).lower().replace(" ", ""), i))
+    hits: dict[int, int] = {}
+    for tok, i in cands:
+        if tok and s2.startswith(tok):
+            hits[i] = max(hits.get(i, 0), len(tok))
+    if not hits and len(s2) >= 4:                       # 選択肢の途中までの記入（例：「3.2〜3.4%」）
+        for tok, i in cands:
+            if tok.startswith(s2):
+                hits[i] = len(s2)
+    if not hits:
+        return None
+    best = max(hits.values())
+    top = [i for i, n in hits.items() if n == best]
+    return top[0] if len(top) == 1 else "ambiguous"
 
 
 def _parse_single(q: Q, raw: str) -> Answer:
@@ -230,7 +290,15 @@ def _parse_single(q: Q, raw: str) -> Answer:
     if not letters:
         if _UNKNOWN_WORDS.search(s):
             return Answer(q.id, "unknown", raw, note="わからない")
-        return Answer(q.id, "invalid", raw, note="記号（a, b, c …）が読み取れませんでした")
+        i = _match_label(q, s)
+        if isinstance(i, int):
+            label, value = q.opts[i]
+            if value is None:
+                return Answer(q.id, "unknown", raw, valid[i], label)
+            return Answer(q.id, "ok", raw, valid[i], label, value, note="記号ではなく文字から読み取り")
+        if i == "ambiguous":
+            return Answer(q.id, "invalid", raw, note="文字から1つに絞れませんでした（記号で答えてください）")
+        return Answer(q.id, "invalid", raw, note="記号（a, b, c …）や選択肢の文字が読み取れませんでした")
     if len(set(letters)) > 1:
         return Answer(q.id, "invalid", raw, note="複数の記号が書かれています（1つだけ選んでください）")
     letter = letters[0]
@@ -367,14 +435,16 @@ def build_answers(p: Parsed) -> tuple[dict, list[str]]:
     if mc is None:
         skips.append("集客：Q17 が未回答のため判定していません")
     elif mc > 0:
-        mfee, mnew = _val(p, "media_fee"), _val(p, "media_new")
-        if mfee is None or mnew is None:
-            skips.append("集客：月額費用（Q18）または新規人数（Q19）が未回答のため判定していません")
-        elif mnew > 0 and not all(ue.values()):
-            skips.append("集客：客単価（Q20）・来店回数（Q21）・粗利率（Q22）が未回答のため判定していません")
-        else:
-            a["media"].append({"name": "集客媒体（いちばん費用が高い1つ）", "monthly_listing_fee": mfee,
-                               "monthly_variable_fee": 0, "new_customers_per_month": mnew})
+        slots = (("media_fee", "media_new", "1番目"), ("media2_fee", "media2_new", "2番目"), ("media3_fee", "media3_new", "3番目"))
+        for fk, nk, ordinal in slots[:mc]:
+            mfee, mnew = _val(p, fk), _val(p, nk)
+            if mfee is None or mnew is None:
+                skips.append(f"集客（費用が高い順の{ordinal}）：月額費用（{BY_KEY[fk].id}）または新規人数（{BY_KEY[nk].id}）が未回答のため判定していません")
+            elif mnew > 0 and not all(ue.values()):
+                skips.append(f"集客（費用が高い順の{ordinal}）：客単価（Q20）・来店回数（Q21）・粗利率（Q22）が未回答のため判定していません")
+            else:
+                a["media"].append({"name": f"集客媒体（費用が高い順の{ordinal}）", "monthly_listing_fee": mfee,
+                                   "monthly_variable_fee": 0, "new_customers_per_month": mnew})
     # 税理士・記帳
     afee = _val(p, "acc_fee")
     if afee is None:
@@ -385,6 +455,16 @@ def build_answers(p: Parsed) -> tuple[dict, list[str]]:
             skips.append("税理士・記帳：記帳も任せているか（Q24）が未回答のため判定していません")
         else:
             a["accounting"] = {"annual_fee": afee, "includes_bookkeeping": bk, "has_employees": bool(emp)}
+    # その他の毎月の契約
+    oh = _val(p, "other_has")
+    if oh is None:
+        skips.append("その他の毎月の契約：Q30 が未回答のため判定していません")
+    elif oh:
+        kind, ofee = _val(p, "other_kind"), _val(p, "other_fee")
+        if kind is None or ofee is None:
+            skips.append("その他の毎月の契約：種類（Q31）または月額（Q32）が未回答のため判定していません")
+        else:
+            a["other_contracts"] = [{"name": "", "kind": kind, "monthly_fee": ofee}]
     return a, skips
 
 
@@ -414,12 +494,14 @@ def render_report(p: Parsed, bm: dict, price: int) -> tuple[str, dict, "fc.Resul
     for q in QUESTIONS:
         a = p.answers[q.id]
         st = a.status
-        if st == "blank" and not _needed(p, q):
+        if not _needed(p, q):
             st = "skipped"
         elif st in ("blank", "invalid"):
             problems.append(f"{q.id}：{a.note or '未回答'}" + (f"（記入内容：{a.raw.strip()}）" if a.raw.strip() else ""))
-        label = a.label if st != "invalid" else (a.raw.strip() or "")
-        lines.append(f"| {q.id} {SHORT[q.key]} | {a.letter} | {label} | {_shown_value(q, a)} | {status_ja[st]} |")
+        label = "" if st == "skipped" else (a.label if st != "invalid" else (a.raw.strip() or ""))
+        if st == "ok" and a.note:
+            label += f"（{a.note}）"
+        lines.append(f"| {q.id} {SHORT[q.key]} | {a.letter} | {label} | {'' if st == 'skipped' else _shown_value(q, a)} | {status_ja[st]} |")
     if problems or p.issues:
         lines += ["", "## 未回答・読み取れなかった項目", ""] + [f"- {x}" for x in problems + p.issues]
     if p.remarks:

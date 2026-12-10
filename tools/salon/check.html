@@ -109,6 +109,12 @@ td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
         <p class="hint">相場との比較だけを表示します。税金の判断や申告方法の助言はしません。</p>
       </fieldset>
 
+      <fieldset><legend>8. その他の毎月の契約（補助金サポート・コンサル・SEO対策・リース・保守など）</legend>
+        <div id="others"></div>
+        <button type="button" class="ghost" data-add="others">＋ 契約を追加</button>
+        <p class="hint">金額の判定はしません。契約内容を確認するための項目として結果に出します。</p>
+      </fieldset>
+
       <div class="actions">
         <button type="submit">結果を出す</button>
         <button type="button" class="ghost" id="print">結果を印刷・PDF保存</button>
@@ -130,7 +136,7 @@ td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
         <div><label>全体の所要時間（分）</label><input name="fb_minutes" type="number" min="0" placeholder="60"></div>
         <div><label>知らない店なら、いくら払うと思うか</label><select name="fb_price"><option value="">（未回答）</option><option>払わない</option><option>9,800円なら</option><option>19,800円なら</option><option>それ以上でも</option></select></div>
         <div><label>紹介してもらえそうな人数</label><input name="fb_refs" type="number" min="0" placeholder="2"></div>
-        <div><label>入力に一番時間がかかった項目</label><select name="fb_slow"><option value="">（特になし）</option><option>1. 基本</option><option>2. 決済</option><option>3. ツール</option><option>4. 回線</option><option>5. 電気</option><option>6. 集客</option><option>7. 税理士・記帳</option></select></div>
+        <div><label>入力に一番時間がかかった項目</label><select name="fb_slow"><option value="">（特になし）</option><option>1. 基本</option><option>2. 決済</option><option>3. ツール</option><option>4. 回線</option><option>5. 電気</option><option>6. 集客</option><option>7. 税理士・記帳</option><option>8. その他の契約</option></select></div>
       </div>
       <label>答えられなかった・分かりにくかった質問</label><div class="checks" id="fb_hard"></div>
       <label>オーナーさんが「やってみる」と言った項目</label><div class="checks" id="fb_act"></div>
@@ -171,7 +177,8 @@ td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     "低圧電気の燃料費調整": "東京電力パワーグリッド・関西電力の公表資料（2026-11-09 確認）",
     "税理士の確定申告のみの相場（青色・売上1,000万円未満 7〜15万円／3,000万円未満 10〜20万円）": "税理士ドットコム 解説 https://www.zeiri4.com/c_1/h_943/（2026-11-10 確認）。2026-12-01 に他の解説（年商500万円未満 7〜8万円、500万〜1,000万円未満 10万円〜）と照合し、範囲内のため据え置き",
     "記帳から申告まで丸投げ 年10〜25万円": "行政書士サイトの解説（atsoho.com、2026-11-10 確認）",
-    "個人向けクラウド会計 年額 約1.1〜2.4万円": "マネーフォワード公式 パーソナルミニ年額10,800円（税抜）https://biz.moneyforward.com/tax_return/price/ ・freee公式 スタンダード年額23,760円（スターター11,760円）https://www.freee.co.jp/personal-business/accounting/pricing/（2026-12-01 確認）"
+    "個人向けクラウド会計 年額 約1.1〜2.4万円": "マネーフォワード公式 パーソナルミニ年額10,800円（税抜）https://biz.moneyforward.com/tax_return/price/ ・freee公式 スタンダード年額23,760円（スターター11,760円）https://www.freee.co.jp/personal-business/accounting/pricing/（2026-12-01 確認）",
+    "補助金申請代行の料金（着手金3〜10万円＋採択額の10〜15%が多い）": "atsoho https://atsoho.com/blog/subsidy-daikou-hiyou-2026 ほか事業者の解説（2026-12-10 確認。業者の案内による目安）"
   },
   "accounting": {
     "_comment": "税理士の確定申告のみ（スポット）の相場と、個人向けクラウド会計の年額。会計アプリは公式料金ページで確認（2026-12-01）、税理士相場は第三者サイトの目安で見積により要確認",
@@ -192,12 +199,28 @@ td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     "outsourced_full_low": 100000,
     "outsourced_full_high": 250000,
     "caution": "記帳を自分で行う時間（月数時間程度との解説あり）と正確さの負担が増える。売上規模が大きい・消費税の課税事業者・従業員がいる・税務調査への備えが必要な場合は税理士の関与の価値が高い。当方は税務相談を行わないため、契約の変更は税理士・税務署に相談のうえ判断すること"
+  },
+  "other_contracts": {
+    "_comment": "質問票・診断で『その他の毎月の契約』を確認項目にするための文言。金額の判定はしない（要確認）。",
+    "kinds": {
+      "subsidy": "補助金・申請サポート",
+      "consulting": "コンサル・SEO・広告運用",
+      "lease": "リース・保守",
+      "other": "その他"
+    },
+    "hints": {
+      "subsidy": "契約書で確認：どの補助金のためのサポートか／受け取れた（受け取れる）補助金の額と、支払う費用の合計／契約期間・解約の条件／月額のほかの費用（成功報酬など）。参考：公開されている申請代行の料金は「着手金3万〜10万円＋採択額の10〜15%」の形が多く、月額で払い続ける形は見当たらなかった（業者の解説による目安）",
+      "consulting": "契約書で確認：サービスの内容と成果の測り方／契約期間・自動更新・解約の条件／これまでの成果（問い合わせ・新規の数）と支払額の比較",
+      "lease": "契約書で確認：契約期間と、中途解約の条件・残りの支払い総額／保守の内容／同等品の現在の価格との比較",
+      "other": "契約書・請求書で確認：サービスの内容／契約期間・解約の条件／使っているか・成果があるか"
+    },
+    "caution": "解約には契約期間・違約金・成果報酬などの条件がある場合がある。金額の判定はしていない（契約内容の確認が先）"
   }
 }
 </script>
 
 <script id="logic">
-// 判定ロジック（6領域）。tools/salon/fixed_cost_check.py と同じ結果になること（tests/test_check_html.py で照合）。
+// 判定ロジック（7領域）。tools/salon/fixed_cost_check.py と同じ結果になること（tests/test_check_html.py で照合）。
 function r100(v){ return v >= 0 ? Math.floor(v / 100 + 0.5) * 100 : -Math.floor(-v / 100 + 0.5) * 100; }
 function yen(v){ return Math.round(v).toLocaleString('ja-JP'); }
 function pct(v){ return (v * 100).toFixed(2) + '%'; }
@@ -291,7 +314,15 @@ function runCheck(a, bm){
         caution:b.caution + (ac.has_employees ? '。従業員の給与計算・年末調整の費用は別途確認' : '')});
     }
   }
-  // Python 版と同じ順序（決済 → ツール重複 → 未使用ツール → 通信 → 電気 → 集客 → 税理士・記帳）
+  // 7. その他の毎月の契約（金額の判定はしない）
+  (a.other_contracts || []).forEach(c => {
+    const b = bm.other_contracts, fee = c.monthly_fee || 0, kind = c.kind || 'other', rev = a.monthly_revenue || 0;
+    if (fee <= 0) return;
+    items.push({area:'その他の契約', title:`${c.name || b.kinds[kind] || 'その他'}（${b.kinds[kind] || 'その他'}）：月${yen(fee)}円（年${yen(fee * 12)}円）`, confidence:'要確認', monthly_low:0, monthly_high:0,
+      basis:`毎月の支払い ${yen(fee)}円${rev > 0 ? `。月商（回答）の${(fee / rev * 100).toFixed(1)}%` : ''}。金額の判定はしていない`,
+      action:b.hints[kind] || b.hints.other, caution:b.caution});
+  });
+  // Python 版と同じ順序（決済 → ツール重複 → 未使用ツール → 通信 → 電気 → 集客 → 税理士・記帳 → その他の契約）
   return {salon:a.salon_name || '（サロン名）', items, notes,
     monthly_low:items.reduce((s, i) => s + i.monthly_low, 0), monthly_high:items.reduce((s, i) => s + i.monthly_high, 0)};
 }
@@ -310,6 +341,10 @@ const ROW = {
   lines: (v = {}) => `<div class="row"><div><label>回線名</label><input data-k="name" value="${esc(v.name)}" placeholder="光回線／店舗電話／FAX"></div>
     <div><label>月額（円）</label><input data-k="monthly_fee" type="number" min="0" value="${v.monthly_fee ?? ''}"></div>
     <div><label>使っている</label><input data-k="in_use" type="checkbox" ${v.in_use === false ? '' : 'checked'}></div><div></div>
+    <div><button type="button" class="ghost" data-del>削除</button></div></div>`,
+  others: (v = {}) => `<div class="row"><div><label>名前</label><input data-k="name" value="${esc(v.name)}" placeholder="補助金サポート"></div>
+    <div><label>月額（円）</label><input data-k="monthly_fee" type="number" min="0" value="${v.monthly_fee ?? ''}"></div>
+    <div><label>種類</label><select data-k="kind">${Object.entries(BM.other_contracts.kinds).map(([k, l]) => `<option value="${k}" ${v.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div><div></div>
     <div><button type="button" class="ghost" data-del>削除</button></div></div>`,
   media: (v = {}) => `<div class="row"><div><label>媒体名</label><input data-k="name" value="${esc(v.name)}" placeholder="予約ポータル"></div>
     <div><label>掲載費（円/月）</label><input data-k="monthly_listing_fee" type="number" min="0" value="${v.monthly_listing_fee ?? ''}"></div>
@@ -340,12 +375,14 @@ function collect(){
     name:r.querySelector('[data-k="name"]').value.trim(), monthly_listing_fee:rowNum(r, 'monthly_listing_fee'),
     monthly_variable_fee:rowNum(r, 'monthly_variable_fee'), new_customers_per_month:rowNum(r, 'new_customers_per_month')}));
   a.unit_economics = {avg_ticket:num('avg_ticket') || 0, visits_first_year:num('visits') || 0, gross_margin:(num('gm_pct') || 0) / 100};
+  a.other_contracts = [...document.querySelectorAll('#others .row')].filter(r => rowNum(r, 'monthly_fee') > 0).map(r => ({
+    name:r.querySelector('[data-k="name"]').value.trim(), kind:r.querySelector('[data-k="kind"]').value, monthly_fee:rowNum(r, 'monthly_fee')}));
   if (num('acc_fee')) a.accounting = {annual_fee:num('acc_fee'), includes_bookkeeping:F.elements.acc_bk.checked, has_employees:F.elements.acc_emp.checked};
   if (a.media.length && !(a.unit_economics.avg_ticket && a.unit_economics.visits_first_year && a.unit_economics.gross_margin)) a._mediaIncomplete = true;
   return a;
 }
 function fill(a){
-  F.reset(); ['tools', 'lines', 'media'].forEach(k => document.getElementById(k).innerHTML = '');
+  F.reset(); ['tools', 'lines', 'media', 'others'].forEach(k => document.getElementById(k).innerHTML = '');
   F.elements.salon_name.value = a.salon_name || ''; F.elements.monthly_revenue.value = a.monthly_revenue ?? '';
   if (a.payment){ F.elements.cashless_pct.value = +(a.payment.cashless_ratio * 100).toFixed(2); F.elements.fee_pct.value = +(a.payment.card_fee_rate * 100).toFixed(2); F.elements.pay_fixed.value = a.payment.monthly_fixed_fee || 0; }
   (a.tools || []).forEach(t => addRow('tools', t));
@@ -353,8 +390,9 @@ function fill(a){
   if (a.electricity){ F.elements.elec_plan.value = a.electricity.plan || ''; F.elements.elec_cost.value = a.electricity.monthly_cost; F.elements.elec_kwh.value = a.electricity.monthly_kwh || ''; }
   (a.media || []).forEach(m => addRow('media', m));
   if (a.unit_economics){ F.elements.avg_ticket.value = a.unit_economics.avg_ticket; F.elements.visits.value = a.unit_economics.visits_first_year; F.elements.gm_pct.value = Math.round(a.unit_economics.gross_margin * 100); }
+  (a.other_contracts || []).forEach(c => addRow('others', c));
   if (a.accounting){ F.elements.acc_fee.value = a.accounting.annual_fee; F.elements.acc_bk.checked = !!a.accounting.includes_bookkeeping; F.elements.acc_emp.checked = !!a.accounting.has_employees; }
-  ['tools', 'lines', 'media'].forEach(k => { if (!document.querySelector(`#${k} .row`)) addRow(k); });
+  ['tools', 'lines', 'media', 'others'].forEach(k => { if (!document.querySelector(`#${k} .row`)) addRow(k); });
 }
 function render(a){
   const res = runCheck(a, BM), price = num('price') || 0, el = document.getElementById('report');
@@ -375,7 +413,7 @@ function render(a){
 }
 // ---- 振り返り（店名・個別金額を含まない要約を作る） ----
 let LAST = null;
-const SECTIONS = ['1. 基本', '2. 決済', '3. ツール', '4. 回線', '5. 電気', '6. 集客', '7. 税理士・記帳'];
+const SECTIONS = ['1. 基本', '2. 決済', '3. ツール', '4. 回線', '5. 電気', '6. 集客', '7. 税理士・記帳', '8. その他の契約'];
 document.getElementById('fb_hard').innerHTML = SECTIONS.map(s => `<label><input type="checkbox" value="${s}">${s}</label>`).join('');
 function revenueBand(m){ const y = m * 12; return !y ? '不明' : y < 10000000 ? '1,000万円未満' : y < 30000000 ? '1,000万〜3,000万円' : '3,000万円以上'; }
 function round1000(v){ return Math.round(v / 1000) * 1000; }
@@ -429,8 +467,9 @@ const SAMPLE = {"salon_name":"サンプル美容室（架空）","monthly_revenu
   "electricity":{"plan":"低圧電力＋従量電灯","monthly_cost":48000,"monthly_kwh":1500},
   "media":[{"name":"予約ポータルE","monthly_listing_fee":80000,"monthly_variable_fee":15000,"new_customers_per_month":12}],
   "unit_economics":{"avg_ticket":7500,"visits_first_year":2.5,"gross_margin":0.4},
-  "accounting":{"annual_fee":300000,"includes_bookkeeping":true,"has_employees":true}};
-['tools', 'lines', 'media'].forEach(k => addRow(k));
+  "accounting":{"annual_fee":300000,"includes_bookkeeping":true,"has_employees":true},
+  "other_contracts":[{"name":"補助金サポート","kind":"subsidy","monthly_fee":32000}]};
+['tools', 'lines', 'media', 'others'].forEach(k => addRow(k));
 </script>
 </body>
 </html>
